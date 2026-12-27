@@ -1,1 +1,51 @@
 
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "main.py"
+      - "buildozer.spec"
+      - ".github/workflows/build.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            autoconf \
+            build-essential \
+            ccache \
+            cmake \
+            git \
+            libffi-dev \
+            libltdl-dev \
+            libncurses-dev \
+            libssl-dev \
+            libtinfo6 \
+            libtool \
+            pkg-config \
+            unzip \
+            zip \
+            zlib1g-dev
+      - name: Install Buildozer
+        run: python -m pip install --upgrade pip buildozer==1.6.0
+      - name: Build debug APK
+        run: buildozer android debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scorpion-android-apk
+          path: bin/*.apk
+          if-no-files-found: error
